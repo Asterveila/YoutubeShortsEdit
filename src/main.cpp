@@ -2,6 +2,7 @@
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <asp/fs.hpp>
 #include <random>
 
 using namespace geode::prelude;
@@ -11,6 +12,29 @@ int getRandInt(int min, int max) {
 	static std::mt19937 gen(rd());
 	std::uniform_int_distribution<> distrib(min, max);
 	return distrib(gen);
+}
+
+static std::vector<std::string> getFilesByType(const asp::fs::Path& dir, std::initializer_list<std::string_view> extensions) {
+    std::vector<std::string> matchingFiles;
+
+    auto iteratorResult = asp::fs::iterDir(dir);
+    if (!iteratorResult) return matchingFiles;
+
+    for (auto entryResult : iteratorResult.unwrap()) {
+        if (!entryResult) continue;
+        auto& entry = entryResult.unwrap();
+        if (!entry.isFile()) continue;
+
+        std::string filePath = entry.path.string();
+        for (std::string_view ext : extensions) {
+            if (filePath.ends_with(ext)) {
+                matchingFiles.push_back(std::move(filePath));
+                break;
+            }
+        }
+    }
+
+    return matchingFiles;
 }
 
 struct ButtonPositionData {
@@ -58,34 +82,12 @@ class $modify(ShortsEditPL, PlayLayer) {
 		
 		if (Mod::get()->getSettingValue<bool>("include-custom-images")) {
 			auto imagesDir = Mod::get()->getConfigDir(true) / "images";
-			
-			if (std::filesystem::exists(imagesDir) && std::filesystem::is_directory(imagesDir)) {
-				for (const auto& entry : std::filesystem::directory_iterator(imagesDir)) {
-					if (entry.is_regular_file()) {
-						//auto ext = entry.path().extension().string();
-						auto ext = utils::string::pathToString(entry.path().extension());
-						if (ext == ".png") {
-							fields->customImages.push_back(utils::string::pathToString(entry.path()));
-						}
-					}
-				}
-			}
+			fields->customImages = getFilesByType(imagesDir, {".png"});
 		}
 		
 		if (Mod::get()->getSettingValue<bool>("include-custom-sounds")) {
 			auto soundsDir = Mod::get()->getConfigDir(true) / "phonk";
-			
-			if (std::filesystem::exists(soundsDir) && std::filesystem::is_directory(soundsDir)) {
-				for (const auto& entry : std::filesystem::directory_iterator(soundsDir)) {
-					if (entry.is_regular_file()) {
-						//auto ext = entry.path().extension().string();
-						auto ext = utils::string::pathToString(entry.path().extension());
-						if (ext == ".ogg" || ext == ".mp3" || ext == ".wav") {
-							fields->customSounds.push_back(utils::string::pathToString(entry.path()));
-						}
-					}
-				}
-			}
+			fields->customSounds = getFilesByType(soundsDir, {".ogg", ".wav", ".mp3"});
 		}
 	}
 
@@ -541,7 +543,7 @@ class $modify(ShortsEditPauseLayer, PauseLayer) {
 			std::string phonkSound = static_cast<ShortsEditPL*>(playLayer)->getRandomSound();
 			
 			auto fmod = FMODAudioEngine::sharedEngine();
-			fmod->resumeAllEffects();
+			fmod->resumeAllAudio();
 			fmod->playEffect(phonkSound.c_str());
 
 			this->scheduleOnce(schedule_selector(ShortsEditPauseLayer::okayDude), Mod::get()->getSettingValue<double>("effect-duration"));

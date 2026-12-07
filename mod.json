@@ -1,10 +1,10 @@
 {
-	"geode": "5.6.1",
+	"geode": "6.1.0",
 	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"settings": {
 		"trigger-manually": {
@@ -101,7 +101,7 @@
 			"type": "string",
 			"name": "Trigger Mode",
 			"description": "Controls when is the mod's effect triggered. \n- On Click: Triggers the effect right as you click. \n- On Release: Triggers the effect right as you let go of your click.",
-			"default": "On Click",
+			"default": "On Release",
 			"one-of": ["On Click", "On Release"],
 			"enable-if": "!trigger-manually",
 			"enable-if-description": "Unavailable for Manual Trigger"
@@ -290,7 +290,7 @@
 	},
 	"id": "saritahhh.youtubeshortsedit",
 	"name": "W Sigma Edit Mode",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developers": ["Saritahhh"],
 	"description": "Geode's most W sigma mod :skull:",
 	"tags": ["modtober25", "joke", "gameplay"],

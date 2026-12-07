@@ -1,3 +1,7 @@
+# v1.2.0
+- Ported to geode v6 (GD 2.2091)
+- Changed the default activation mode to be On Release instead of On Click.
+
 # v1.1.0
 - Ported to geode v5 (GD 2.2081)
 - Added detection for changing gravity (Added by Bigmancozmo)
